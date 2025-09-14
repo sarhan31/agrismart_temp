@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Backend API configuration
-const API_BASE_URL = 'https://agrismart-3dtnfrcb7-sarhan-vohras-projects.vercel.app';
+const API_BASE_URL = 'http://localhost:8000';
 
 // Create axios instance with default configuration
 const api = axios.create({
