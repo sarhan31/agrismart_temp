@@ -339,6 +339,58 @@ async def get_soil_health(current_user: dict = Depends(get_current_user)):
         "last_tested": "2025-01-10"
     }
 
+@app.get("/api/soil/recommendations")
+async def get_soil_recommendations(current_user: dict = Depends(get_current_user)):
+    return {
+        "recommendations": [
+            {
+                "title": "Nitrogen Fertilizer Application",
+                "category": "Nutrient Management",
+                "priority": "high",
+                "type": "fertilizer",
+                "description": "Current nitrogen levels are below optimal range. Apply nitrogen-rich fertilizer to improve crop growth.",
+                "details": [
+                    "Apply 40-50 kg/ha of urea fertilizer",
+                    "Split application into 2-3 doses",
+                    "Apply during early morning or evening"
+                ],
+                "expectedOutcome": "Improved leaf color and plant vigor within 2-3 weeks",
+                "cost": 2500,
+                "timeframe": "1-2 weeks"
+            },
+            {
+                "title": "Soil pH Adjustment",
+                "category": "Soil Chemistry",
+                "priority": "medium",
+                "type": "ph_adjustment",
+                "description": "Soil pH is slightly acidic. Consider lime application to optimize nutrient availability.",
+                "details": [
+                    "Apply agricultural lime at 200-300 kg/ha",
+                    "Mix thoroughly with topsoil",
+                    "Monitor pH levels after 4-6 weeks"
+                ],
+                "expectedOutcome": "Improved nutrient uptake and soil health",
+                "cost": 1800,
+                "timeframe": "2-3 weeks"
+            },
+            {
+                "title": "Organic Matter Enhancement",
+                "category": "Soil Health",
+                "priority": "medium",
+                "type": "organic_matter",
+                "description": "Add organic compost to improve soil structure and water retention.",
+                "details": [
+                    "Apply 2-3 tons/ha of well-decomposed compost",
+                    "Incorporate into soil before planting",
+                    "Use farm yard manure or vermicompost"
+                ],
+                "expectedOutcome": "Better soil structure and water holding capacity",
+                "cost": 3200,
+                "timeframe": "3-4 weeks"
+            }
+        ]
+    }
+
 @app.get("/api/crop/yield")
 async def get_crop_yield(current_user: dict = Depends(get_current_user)):
     return {
