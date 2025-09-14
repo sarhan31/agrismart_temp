@@ -1,0 +1,283 @@
+from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, EmailStr
+from typing import Optional, List, Dict, Any
+import uvicorn
+from datetime import datetime, timedelta
+import jwt
+import hashlib
+import uuid
+
+app = FastAPI(
+    title="AgriSmart API",
+    description="AI-powered agriculture management system for Smart India Hackathon 2025",
+    version="1.0.0"
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Security
+security = HTTPBearer()
+SECRET_KEY = "your-secret-key-here"
+
+# Models
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserCreate(BaseModel):
+    name: str
+    email: EmailStr
+    phone: str
+    region: str
+    farm_size: float
+    main_crops: str
+    password: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: Dict[str, Any]
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    phone: str
+    region: str
+    farm_size: float
+    main_crops: str
+    member_since: int
+    predictions_count: int = 0
+    accuracy_rate: str = "0%"
+    last_prediction: str = "Never"
+    created_at: datetime
+
+# Mock database
+users_db = {
+    "farmer@agrismart.com": {
+        "id": str(uuid.uuid4()),
+        "name": "Demo Farmer",
+        "email": "farmer@agrismart.com",
+        "phone": "+91-9876543210",
+        "region": "Maharashtra",
+        "farm_size": 5.0,
+        "main_crops": "Rice, Wheat, Cotton",
+        "password": "harvest2024",
+        "member_since": 2024,
+        "predictions_count": 15,
+        "accuracy_rate": "85%",
+        "last_prediction": "2025-01-10",
+        "created_at": datetime.now()
+    }
+}
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(hours=24)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
+    return encoded_jwt
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
+        email: str = payload.get("sub")
+        if email is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+        return users_db.get(email)
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+
+# Routes
+@app.get("/")
+async def root():
+    return {
+        "message": "AgriSmart API - Smart Irrigation and Crop Monitoring System",
+        "version": "1.0.0",
+        "project": "SIH25044",
+        "hackathon": "Smart India Hackathon 2025",
+        "documentation": "/docs",
+        "endpoints": {
+            "auth": "/api/auth",
+            "predictions": "/api/predictions",
+            "irrigation": "/api/irrigation",
+            "dashboard": "/api/dashboard"
+        }
+    }
+
+@app.get("/api/health")
+async def health_check():
+    return {"status": "healthy", "timestamp": datetime.now()}
+
+@app.post("/api/auth/login", response_model=TokenResponse)
+async def login(user_login: UserLogin):
+    user = users_db.get(user_login.email)
+    if not user or user["password"] != user_login.password:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    access_token = create_access_token(data={"sub": user_login.email})
+    user_data = {k: v for k, v in user.items() if k != "password"}
+    
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user": user_data
+    }
+
+@app.post("/api/auth/register", response_model=TokenResponse)
+async def register(user_create: UserCreate):
+    if user_create.email in users_db:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    user_id = str(uuid.uuid4())
+    users_db[user_create.email] = {
+        "id": user_id,
+        "name": user_create.name,
+        "email": user_create.email,
+        "phone": user_create.phone,
+        "region": user_create.region,
+        "farm_size": user_create.farm_size,
+        "main_crops": user_create.main_crops,
+        "password": user_create.password,
+        "member_since": datetime.now().year,
+        "predictions_count": 0,
+        "accuracy_rate": "0%",
+        "last_prediction": "Never",
+        "created_at": datetime.now()
+    }
+    
+    access_token = create_access_token(data={"sub": user_create.email})
+    user_data = {k: v for k, v in users_db[user_create.email].items() if k != "password"}
+    
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user": user_data
+    }
+
+@app.get("/api/auth/me", response_model=UserResponse)
+async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+    if not current_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return current_user
+
+@app.get("/api/dashboard/stats")
+async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
+    return {
+        "total_predictions": current_user.get("predictions_count", 0),
+        "accuracy_rate": current_user.get("accuracy_rate", "0%"),
+        "last_prediction": current_user.get("last_prediction", "Never"),
+        "irrigation_count": 8,
+        "member_since": current_user.get("member_since", 2024),
+        "recent_predictions": [],
+        "models_available": 6,
+        "crop_recommendations": 3,
+        "yield_predictions": 5,
+        "disease_detections": 2,
+        "pest_classifications": 4
+    }
+
+@app.get("/api/dashboard/analytics")
+async def get_crop_analytics(current_user: dict = Depends(get_current_user)):
+    return [
+        {
+            "crop_type": "Rice",
+            "total_area": 2.5,
+            "avg_yield": 4.2,
+            "disease_incidents": 1,
+            "pest_incidents": 2,
+            "irrigation_frequency": 3.5,
+            "recommended_frequency": 4,
+            "success_rate": 85.0,
+            "soil_suitability": "Good"
+        },
+        {
+            "crop_type": "Wheat",
+            "total_area": 1.5,
+            "avg_yield": 3.8,
+            "disease_incidents": 0,
+            "pest_incidents": 1,
+            "irrigation_frequency": 2.8,
+            "recommended_frequency": 3,
+            "success_rate": 92.0,
+            "soil_suitability": "Excellent"
+        }
+    ]
+
+@app.get("/api/dashboard/overview")
+async def get_dashboard_overview(current_user: dict = Depends(get_current_user)):
+    return {
+        "user_name": current_user.get("name", "Farmer"),
+        "farm_size": current_user.get("farm_size", 0),
+        "main_crops": current_user.get("main_crops", ""),
+        "region": current_user.get("region", ""),
+        "weather": {
+            "temperature": 28,
+            "humidity": 65,
+            "rainfall": 0,
+            "condition": "Sunny"
+        },
+        "alerts": [
+            {
+                "type": "irrigation",
+                "message": "Rice field needs irrigation in 2 days",
+                "priority": "medium"
+            }
+        ]
+    }
+
+# Mock prediction endpoints
+@app.post("/api/predictions/yield")
+async def predict_yield(data: Dict[str, Any], current_user: dict = Depends(get_current_user)):
+    return {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "prediction_type": "yield",
+        "crop_type": data.get("crop_type", "rice"),
+        "predictions": {
+            "predicted_yield": 4.2,
+            "yield_category": "Good",
+            "expected_harvest_date": "2025-04-15"
+        },
+        "confidence": 0.85,
+        "recommendations": {
+            "fertilizer": "Apply NPK 20-20-20",
+            "irrigation": "Maintain soil moisture at 70%",
+            "pest_control": "Monitor for brown plant hopper"
+        },
+        "model_info": {"model": "Decision Tree Regressor", "accuracy": "85%"},
+        "created_at": datetime.now()
+    }
+
+@app.post("/api/predictions/pest")
+async def predict_pest(data: Dict[str, Any], current_user: dict = Depends(get_current_user)):
+    return {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "prediction_type": "pest",
+        "crop_type": data.get("crop_type", "rice"),
+        "predictions": {
+            "pest_type": "Brown Plant Hopper",
+            "severity": "Medium",
+            "affected_area": "15%"
+        },
+        "confidence": 0.78,
+        "recommendations": {
+            "treatment": "Apply Imidacloprid 17.8% SL",
+            "dosage": "0.5ml per liter of water",
+            "frequency": "Spray every 10 days"
+        },
+        "created_at": datetime.now()
+    }
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
