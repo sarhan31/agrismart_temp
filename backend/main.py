@@ -395,5 +395,29 @@ async def get_weather_forecast(current_user: dict = Depends(get_current_user)):
         "alerts": ["High temperature expected tomorrow"]
     }
 
+@app.post("/api/pest/detect")
+async def detect_pest(file: bytes = None, current_user: dict = Depends(get_current_user)):
+    return {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "detection_result": {
+            "pest_type": "Brown Plant Hopper",
+            "confidence": 0.89,
+            "severity": "Medium",
+            "affected_area": "12%"
+        },
+        "recommendations": {
+            "treatment": "Apply Imidacloprid 17.8% SL",
+            "dosage": "0.5ml per liter of water",
+            "frequency": "Spray every 10 days",
+            "precautions": ["Wear protective gear", "Apply during evening hours"]
+        },
+        "image_analysis": {
+            "image_quality": "Good",
+            "detection_accuracy": "High"
+        },
+        "created_at": datetime.now()
+    }
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
