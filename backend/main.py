@@ -448,24 +448,78 @@ async def get_weather_forecast(current_user: dict = Depends(get_current_user)):
 
 @app.post("/api/pest/detect")
 async def detect_pest(file: bytes = None, current_user: dict = Depends(get_current_user)):
+    # Simulate different pest detections based on random selection
+    import random
+    
+    pest_types = [
+        {
+            "pest_type": "Brown Plant Hopper",
+            "confidence": 0.89,
+            "severity": "high",
+            "affected_area": "12%",
+            "treatment": "Apply Imidacloprid 17.8% SL",
+            "dosage": "0.5ml per liter of water",
+            "frequency": "Spray every 10 days",
+            "conditions": ["High humidity (>70%)", "Warm temperature (25-30°C)", "Dense plant canopy"]
+        },
+        {
+            "pest_type": "Aphids",
+            "confidence": 0.92,
+            "severity": "medium",
+            "affected_area": "8%",
+            "treatment": "Apply Neem oil spray",
+            "dosage": "2ml per liter of water",
+            "frequency": "Spray twice weekly",
+            "conditions": ["Moderate humidity (50-70%)", "Temperature (20-25°C)", "New plant growth"]
+        },
+        {
+            "pest_type": "Leaf Folder",
+            "confidence": 0.85,
+            "severity": "medium",
+            "affected_area": "15%",
+            "treatment": "Apply Chlorantraniliprole",
+            "dosage": "0.4ml per liter of water",
+            "frequency": "Apply once every 15 days",
+            "conditions": ["High moisture", "Dense foliage", "Rainy season"]
+        },
+        {
+            "pest_type": "Stem Borer",
+            "confidence": 0.91,
+            "severity": "high",
+            "affected_area": "18%",
+            "treatment": "Apply Cartap hydrochloride",
+            "dosage": "1g per liter of water",
+            "frequency": "Apply at tillering stage",
+            "conditions": ["Standing water", "High nitrogen levels", "Dense planting"]
+        }
+    ]
+    
+    selected_pest = random.choice(pest_types)
+    
     return {
         "id": str(uuid.uuid4()),
         "user_id": current_user["id"],
         "detection_result": {
-            "pest_type": "Brown Plant Hopper",
-            "confidence": 0.89,
-            "severity": "Medium",
-            "affected_area": "12%"
+            "pest_type": selected_pest["pest_type"],
+            "confidence": selected_pest["confidence"],
+            "severity": selected_pest["severity"],
+            "affected_area": selected_pest["affected_area"]
         },
         "recommendations": {
-            "treatment": "Apply Imidacloprid 17.8% SL",
-            "dosage": "0.5ml per liter of water",
-            "frequency": "Spray every 10 days",
-            "precautions": ["Wear protective gear", "Apply during evening hours"]
+            "treatment": selected_pest["treatment"],
+            "dosage": selected_pest["dosage"],
+            "frequency": selected_pest["frequency"],
+            "precautions": ["Wear protective gear", "Apply during evening hours", "Avoid spraying during windy conditions"]
         },
+        "conditions": selected_pest["conditions"],
+        "alternatives": [
+            {"name": "Whitefly", "confidence": 0.23},
+            {"name": "Thrips", "confidence": 0.15}
+        ],
         "image_analysis": {
             "image_quality": "Good",
-            "detection_accuracy": "High"
+            "detection_accuracy": "High",
+            "processing_time": "2.3 seconds"
         },
         "created_at": datetime.now()
     }
