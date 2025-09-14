@@ -236,6 +236,21 @@ async def get_dashboard_overview(current_user: dict = Depends(get_current_user))
         ]
     }
 
+@app.get("/api/weather/current")
+async def get_current_weather(current_user: dict = Depends(get_current_user)):
+    return {
+        "location": current_user.get("region", "Maharashtra"),
+        "temperature": 28,
+        "humidity": 65,
+        "rainfall": 0,
+        "wind_speed": 12,
+        "condition": "Sunny",
+        "uv_index": 7,
+        "visibility": 10,
+        "pressure": 1013,
+        "timestamp": datetime.now()
+    }
+
 # Mock prediction endpoints
 @app.post("/api/predictions/yield")
 async def predict_yield(data: Dict[str, Any], current_user: dict = Depends(get_current_user)):
