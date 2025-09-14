@@ -361,5 +361,39 @@ async def get_crop_yield(current_user: dict = Depends(get_current_user)):
         }
     }
 
+@app.get("/api/pest/gallery")
+async def get_pest_gallery(current_user: dict = Depends(get_current_user)):
+    return {
+        "gallery": [
+            {"id": 1, "name": "Brown Plant Hopper", "image": "/images/pest1.jpg", "severity": "High"},
+            {"id": 2, "name": "Leaf Folder", "image": "/images/pest2.jpg", "severity": "Medium"},
+            {"id": 3, "name": "Stem Borer", "image": "/images/pest3.jpg", "severity": "Low"}
+        ],
+        "total_count": 3
+    }
+
+@app.get("/api/community/reports")
+async def get_community_reports(current_user: dict = Depends(get_current_user)):
+    return {
+        "reports": [
+            {"id": 1, "title": "Pest outbreak in Maharashtra", "location": "Pune", "severity": "High", "date": "2025-01-10"},
+            {"id": 2, "title": "Drought conditions reported", "location": "Nashik", "severity": "Medium", "date": "2025-01-08"},
+            {"id": 3, "title": "Good harvest season", "location": "Kolhapur", "severity": "Low", "date": "2025-01-05"}
+        ],
+        "total_count": 3
+    }
+
+@app.get("/api/weather/forecast")
+async def get_weather_forecast(current_user: dict = Depends(get_current_user)):
+    return {
+        "location": current_user.get("region", "Maharashtra"),
+        "forecast": [
+            {"date": "2025-01-15", "temperature": 28, "humidity": 65, "rainfall": 0, "condition": "Sunny"},
+            {"date": "2025-01-16", "temperature": 30, "humidity": 70, "rainfall": 5, "condition": "Partly Cloudy"},
+            {"date": "2025-01-17", "temperature": 26, "humidity": 80, "rainfall": 15, "condition": "Rainy"}
+        ],
+        "alerts": ["High temperature expected tomorrow"]
+    }
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
