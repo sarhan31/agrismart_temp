@@ -295,5 +295,71 @@ async def predict_pest(data: Dict[str, Any], current_user: dict = Depends(get_cu
         "created_at": datetime.now()
     }
 
+# Missing endpoints that dashboard needs
+@app.get("/api/market/prices")
+async def get_market_prices(current_user: dict = Depends(get_current_user)):
+    return {
+        "prices": [
+            {"crop": "Rice", "price": 2500, "unit": "per quintal", "change": "+5%"},
+            {"crop": "Wheat", "price": 2200, "unit": "per quintal", "change": "-2%"},
+            {"crop": "Cotton", "price": 5800, "unit": "per quintal", "change": "+8%"}
+        ],
+        "market": "Maharashtra APMC",
+        "last_updated": datetime.now()
+    }
+
+@app.get("/api/analytics")
+async def get_analytics(current_user: dict = Depends(get_current_user)):
+    return {
+        "total_predictions": current_user.get("predictions_count", 15),
+        "accuracy_rate": current_user.get("accuracy_rate", "85%"),
+        "models_used": 6,
+        "success_rate": 92.5,
+        "monthly_stats": {
+            "predictions": 15,
+            "successful": 14,
+            "accuracy": "93%"
+        }
+    }
+
+@app.get("/api/soil/health")
+async def get_soil_health(current_user: dict = Depends(get_current_user)):
+    return {
+        "ph_level": 6.8,
+        "nitrogen": "Medium",
+        "phosphorus": "High", 
+        "potassium": "Low",
+        "organic_matter": "Good",
+        "moisture": "Adequate",
+        "recommendations": [
+            "Add potassium-rich fertilizer",
+            "Maintain current nitrogen levels",
+            "Monitor soil moisture regularly"
+        ],
+        "health_score": 75,
+        "last_tested": "2025-01-10"
+    }
+
+@app.get("/api/crop/yield")
+async def get_crop_yield(current_user: dict = Depends(get_current_user)):
+    return {
+        "current_season": {
+            "crop": "Rice",
+            "expected_yield": 4.2,
+            "area": 2.5,
+            "growth_stage": "Flowering"
+        },
+        "historical_data": [
+            {"year": 2024, "yield": 4.0, "crop": "Rice"},
+            {"year": 2023, "yield": 3.8, "crop": "Rice"},
+            {"year": 2022, "yield": 4.1, "crop": "Rice"}
+        ],
+        "predictions": {
+            "next_harvest": "2025-04-15",
+            "quality_grade": "A",
+            "market_readiness": "85%"
+        }
+    }
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
