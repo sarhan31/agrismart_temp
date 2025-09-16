@@ -2,10 +2,8 @@
   "name": "agrismart-root",
   "version": "1.0.0",
   "description": "AgriSmart application root",
-  "scripts": {
-    "start": "cd \"agrismartfinal _frontend/agrismart[1]/agrismart\" && npm start",
-    "build": "cd \"agrismartfinal _frontend/agrismart[1]/agrismart\" && npm run build",
-    "install-deps": "cd \"agrismartfinal _frontend/agrismart[1]/agrismart\" && npm install"
-  },
-  "private": true
+ "scripts": {
+  "build": "cd agrismartfinal_frontend/agrismart && npm run build"
+}
+
 }
